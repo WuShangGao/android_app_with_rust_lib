@@ -1,6 +1,7 @@
 package com.example.myapplication;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -27,5 +28,23 @@ public class FirstFragment extends Fragment {
             // This will print to Logcat if it's still null
             android.util.Log.e("RUST_APP", "TextView is null! Check activity_main.xml ID.");
         }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        Log.d("FirstFragment", "onResume");
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        Log.d("FirstFragment", "onStart");
+    }
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        Log.d("FirstFragment", "onCreate");
     }
 }
