@@ -4,6 +4,7 @@ use jni::sys::jstring;
 
 use winit::event_loop::EventLoop;
 #[cfg(target_os = "android")]
+
 use winit::platform::android::activity::AndroidApp;
 
 mod app;
@@ -21,14 +22,15 @@ fn android_main(app: AndroidApp) {
 
     let event_loop: EventLoop<AndroidApp> = EventLoopBuilder::with_user_event()
         .with_android_app(app)
-        .build();
+        .build()
+        .expect("Failed to build Android event loop");
     app::run(event_loop);
 }
 
 #[allow(dead_code)]
 fn main() {
     let event_loop = EventLoop::new();
-    app::run(event_loop);
+    app::run(event_loop.unwrap());
 }
 
 

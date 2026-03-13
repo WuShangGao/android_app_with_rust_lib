@@ -3,11 +3,10 @@ use log::debug;
 use wgpu::{ColorTargetState, ColorWrites, PresentMode, SurfaceConfiguration, TextureViewDescriptor};
 use winit::{
     event::{Event, WindowEvent},
-    event_loop::{ControlFlow, EventLoop, EventLoopWindowTarget},
+    event_loop::{EventLoop},
     window::Window,
 };
 use winit::dpi::PhysicalSize;
-use winit::platform::run_return::EventLoopExtRunReturn;
 
 const SHADER: &str = r#"
 @vertex
@@ -27,34 +26,32 @@ struct Renderer {
     render_pipeline: wgpu::RenderPipeline,
 }
 
-struct SurfaceState {
-    surface: wgpu::Surface,
+struct SurfaceState<'window> {
+    surface: wgpu::Surface<'window>,
     view_format: wgpu::TextureFormat,
     alpha_mode: wgpu::CompositeAlphaMode,
 }
 
-struct App {
+struct App<'window> {
     instance: wgpu::Instance,
     renderer: Option<Renderer>,
-    surface_state: Option<SurfaceState>,
+    surface_state: Option<SurfaceState<'window>>,
     last_time: Instant,
     adapter: wgpu::Adapter,
     device: wgpu::Device,
     queue: wgpu::Queue,
 }
 
-impl App {
+impl<'window> App<'window> {
     async fn new() -> Self {
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
-            backends: if cfg!(not(target_os = "android")) {
-                wgpu::Backends::all()
-            } else {
-                wgpu::Backends::GL
-            },
+            backends: wgpu::Backends::PRIMARY,
+            flags: Default::default(),
             dx12_shader_compiler: wgpu::Dx12Compiler::Dxc {
                 dxc_path: None,
                 dxil_path: None,
             },
+            gles_minor_version: Default::default(),
         });
         let adapter = instance
             .request_adapter(&wgpu::RequestAdapterOptions {
@@ -66,16 +63,13 @@ impl App {
             .expect("Failed to find an appropriate adapter");
 
         // Create the logical device and command queue
-        let limits = wgpu::Limits::downlevel_webgl2_defaults();
+        let _ = wgpu::Limits::downlevel_webgl2_defaults();
         let (device, queue) = adapter
-            .request_device(
-                &wgpu::DeviceDescriptor {
+            .request_device(&wgpu::DeviceDescriptor {
                     label: None,
-                    features: wgpu::Features::empty(),
-                    limits,
-                },
-                None,
-            )
+                    required_features: Default::default(),
+                    required_limits: Default::default(),
+                }, None,)
             .await
             .expect("Failed to create device");
         Self {
@@ -137,18 +131,17 @@ impl App {
             width: size.width,
             height: size.height,
             present_mode: PresentMode::Fifo,
+            desired_maximum_frame_latency: 0,
             alpha_mode: surface_state.alpha_mode,
             view_formats: vec![surface_state.view_format],
         };
         surface_state.surface.configure(&self.device, &surface_configuration);
     }
 
-    fn resumed<T>(&mut self, event_loop: &EventLoopWindowTarget<T>) {
-        let window = Window::new(event_loop).unwrap();
-        let surface = unsafe {
-            self.instance.create_surface(&window)
-        }.unwrap();
+    fn resumed(&mut self, window: &'window Window) {
+        let surface = self.instance.create_surface(window).unwrap();
         let cap = surface.get_capabilities(&self.adapter);
+
         self.surface_state = Some(SurfaceState {
             surface,
             view_format: cap.formats[0],
@@ -189,10 +182,12 @@ impl App {
                                 b: 1.0 - t,
                                 a: 1.0,
                             }),
-                            store: true,
+                            store: wgpu::StoreOp::Store,
                         },
                     })],
                     depth_stencil_attachment: None,
+                    timestamp_writes: None,
+                    occlusion_query_set: None,
                 });
                 rpass.set_pipeline(&renderer.render_pipeline);
                 rpass.draw(0..3, 0..1);
@@ -205,11 +200,11 @@ impl App {
     }
 }
 
-pub fn run<T: std::fmt::Debug>(mut event_loop: EventLoop<T>) {
+pub fn run<T: std::fmt::Debug>(event_loop: EventLoop<T>) {
+    let window = Window::new(&event_loop).unwrap();
     let mut app = pollster::block_on(App::new());
 
-    event_loop.run_return(move |event, event_loop, control_flow| {
-        *control_flow = ControlFlow::Wait;
+    let _ = event_loop.run(|event, event_loop| {
         match event {
             Event::WindowEvent {
                 event: WindowEvent::Resized(size),
@@ -222,14 +217,14 @@ pub fn run<T: std::fmt::Debug>(mut event_loop: EventLoop<T>) {
             Event::Resumed => {
                 debug!("resumed");
 
-                app.resumed(event_loop);
+                app.resumed(&window);
             }
             Event::Suspended => {
                 debug!("suspended");
 
                 app.suspended();
             }
-            Event::MainEventsCleared => {
+            Event::AboutToWait => {
                 debug!("main events cleared");
 
                 app.render();
@@ -239,8 +234,7 @@ pub fn run<T: std::fmt::Debug>(mut event_loop: EventLoop<T>) {
                 ..
             } => {
                 debug!("quit");
-
-                *control_flow = ControlFlow::Exit
+                event_loop.exit();
             }
             e => {
                 debug!("other event {:?}", e);
