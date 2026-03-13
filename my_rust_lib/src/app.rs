@@ -1,12 +1,16 @@
+use std::sync::Arc;
 use std::time::Instant;
 use log::debug;
 use wgpu::{ColorTargetState, ColorWrites, PresentMode, SurfaceConfiguration, TextureViewDescriptor};
 use winit::{
-    event::{Event, WindowEvent},
+    event::{WindowEvent},
     event_loop::{EventLoop},
     window::Window,
 };
+use winit::application::ApplicationHandler;
 use winit::dpi::PhysicalSize;
+use winit::event_loop::ActiveEventLoop;
+use winit::window::WindowAttributes;
 
 const SHADER: &str = r#"
 @vertex
@@ -32,17 +36,66 @@ struct SurfaceState<'window> {
     alpha_mode: wgpu::CompositeAlphaMode,
 }
 
-struct App<'window> {
+struct App {
+    window: Option<Arc<Window>>,
     instance: wgpu::Instance,
     renderer: Option<Renderer>,
-    surface_state: Option<SurfaceState<'window>>,
+    surface_state: Option<SurfaceState<'static>>,
     last_time: Instant,
     adapter: wgpu::Adapter,
     device: wgpu::Device,
     queue: wgpu::Queue,
 }
 
-impl<'window> App<'window> {
+impl ApplicationHandler<()> for App {
+    fn resumed(&mut self, event_loop: &ActiveEventLoop) {
+        debug!("resumed");
+
+        let window = event_loop
+            .create_window(WindowAttributes::default())
+            .unwrap();
+
+        self.window = Some(Arc::new(window));
+
+        self.resumed();
+    }
+
+    fn window_event(
+        &mut self,
+        event_loop: &ActiveEventLoop,
+        _window_id: winit::window::WindowId,
+        event: WindowEvent,
+    ) {
+        match event {
+            WindowEvent::CloseRequested => {
+                debug!("Close requested");
+                event_loop.exit();
+            }
+            WindowEvent::Resized(size) => {
+                debug!("resized");
+
+                self.resize(size);
+            }
+            e => {
+                debug!("other event {:?}", e);
+            }
+        }
+    }
+
+    fn about_to_wait(&mut self, _event_loop: &ActiveEventLoop) {
+        debug!("main events cleared");
+
+        self.render();
+    }
+
+    fn suspended(&mut self, _event_loop: &ActiveEventLoop) {
+        debug!("suspended");
+
+        self.suspended();
+    }
+}
+
+impl App {
     async fn new() -> Self {
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
             backends: wgpu::Backends::PRIMARY,
@@ -73,6 +126,7 @@ impl<'window> App<'window> {
             .await
             .expect("Failed to create device");
         Self {
+            window: None,
             instance,
             device,
             adapter,
@@ -101,11 +155,13 @@ impl<'window> App<'window> {
             vertex: wgpu::VertexState {
                 module: &shader,
                 entry_point: "vs_main",
+                compilation_options: Default::default(),
                 buffers: &[],
             },
             fragment: Some(wgpu::FragmentState {
                 module: &shader,
                 entry_point: "fs_main",
+                compilation_options: Default::default(),
                 targets: &[Some(ColorTargetState {
                     format: self.surface_state.as_ref().unwrap().view_format,
                     blend: None,
@@ -138,8 +194,12 @@ impl<'window> App<'window> {
         surface_state.surface.configure(&self.device, &surface_configuration);
     }
 
-    fn resumed(&mut self, window: &'window Window) {
-        let surface = self.instance.create_surface(window).unwrap();
+    fn resumed(&mut self) {
+        let window = self.window.as_ref().expect("Window not created").clone();
+
+        // This now yields Surface<'static> because `window` is Arc<Window> + 'static
+        let surface = self.instance.create_surface(window.clone()).expect("Failed to create surface");
+
         let cap = surface.get_capabilities(&self.adapter);
 
         self.surface_state = Some(SurfaceState {
@@ -148,7 +208,9 @@ impl<'window> App<'window> {
             alpha_mode: cap.alpha_modes[0],
         });
 
-        self.setup_swapchain(window.inner_size());
+        let size = window.inner_size();
+        self.setup_swapchain(size);
+
         pollster::block_on(self.create_renderer());
     }
 
@@ -200,45 +262,8 @@ impl<'window> App<'window> {
     }
 }
 
-pub fn run<T: std::fmt::Debug>(event_loop: EventLoop<T>) {
-    let window = Window::new(&event_loop).unwrap();
+pub fn run(event_loop: EventLoop<()>) {
     let mut app = pollster::block_on(App::new());
 
-    let _ = event_loop.run(|event, event_loop| {
-        match event {
-            Event::WindowEvent {
-                event: WindowEvent::Resized(size),
-                ..
-            } => {
-                debug!("resized");
-
-                app.resize(size);
-            }
-            Event::Resumed => {
-                debug!("resumed");
-
-                app.resumed(&window);
-            }
-            Event::Suspended => {
-                debug!("suspended");
-
-                app.suspended();
-            }
-            Event::AboutToWait => {
-                debug!("main events cleared");
-
-                app.render();
-            }
-            Event::WindowEvent {
-                event: WindowEvent::CloseRequested,
-                ..
-            } => {
-                debug!("quit");
-                event_loop.exit();
-            }
-            e => {
-                debug!("other event {:?}", e);
-            }
-        }
-    });
+    event_loop.run_app(&mut app).expect("Failed to run application");
 }

@@ -1,5 +1,16 @@
 # my rust lib
 
+Version compatibility mapping (wgpu ↔ winit)
+
+| wgpu version | matching winit | raw-window-handle | Notes                       |
+|--------------|----------------|-------------------|-----------------------------|
+| 0.17         | 0.27           | 0.5               | Pre–surface rewrite         |
+| 0.18         | 0.28           | 0.5               | Transitional                |
+| 0.19         | 0.29           | 0.6               | New surface traits required |
+| 0.20         | 0.30           | 0.6               | New ApplicationHandler API  |
+| 0.21–0.26    | 0.30.x         | 0.6               | Modern ecosystem            |
+
+
 ## build
 
 `cargo ndk -t aarch64-linux-android  build`

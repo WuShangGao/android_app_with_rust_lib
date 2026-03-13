@@ -5,37 +5,45 @@
     android:layout_height="match_parent"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <!-- 1. Fragment Container (at the top) -->
-    <androidx.fragment.app.FragmentContainerView
-        android:id="@+id/fragment_container"
-        android:name="com.example.myapplication.FirstFragment"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
+    <LinearLayout
+        android:id="@+id/main_liner_layout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        tools:layout="@layout/fragment_first" />
+        app:layout_constraintEnd_toEndOf="parent">
+        <!-- 1. Fragment Container (at the top) -->
+        <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/fragment_container"
+            android:name="com.example.myapplication.FirstFragment"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            tools:layout="@layout/fragment_first" />
 
-    <!-- 2. Button (linked to the bottom of the Fragment) -->
-    <Button
-        android:id="@+id/btn_call_rust"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Execute Rust Code"
-        android:layout_marginTop="20dp"
-        app:layout_constraintTop_toBottomOf="@id/fragment_container"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        <!-- 2. Button (linked to the bottom of the Fragment) -->
+        <Button
+            android:id="@+id/btn_call_rust"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Execute Rust Code"
+            android:layout_marginTop="20dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- 3. Button (linked to the bottom of the Fragment) -->
-    <Button
-        android:id="@+id/btn_call_my_game"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Call My Game Activity"
-        android:layout_marginTop="20dp"
-        app:layout_constraintTop_toBottomOf="@id/btn_call_rust"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        <!-- 3. Button (linked to the bottom of the Fragment) -->
+        <Button
+            android:id="@+id/btn_call_my_game"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Call My Game Activity"
+            android:layout_marginTop="20dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

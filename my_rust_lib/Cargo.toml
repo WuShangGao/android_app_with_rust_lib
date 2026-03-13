@@ -7,8 +7,8 @@ edition = "2024"
 crate-type = ["cdylib"]
 
 [dependencies]
-wgpu = "0.19.4"
-winit = "0.29.15"
+wgpu = "0.20.1"
+winit = "0.30.13"
 pollster = "0.3.0"
 log = "0.4"
 jni = "0.21" # Essential for Java interoperability
@@ -17,10 +17,10 @@ jni = "0.21" # Essential for Java interoperability
 [target.'cfg(target_os = "android")'.dependencies]
 android_logger = "0.13.3"
 jni = "0.21" # Essential for Java interoperability
-winit = { version = "0.29.15", features = ["android-game-activity"] }
+winit = { version = "0.30.13", features = ["android-game-activity"] }
 
 [target.'cfg(not(target_os = "android"))'.dependencies]
-winit = "0.29.15"
+winit = "0.30.13"
 
 [package.metadata.android]
 build_targets = ["armv7-linux-androideabi", "aarch64-linux-android"]
