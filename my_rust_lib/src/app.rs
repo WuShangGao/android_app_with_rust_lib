@@ -97,14 +97,19 @@ impl ApplicationHandler<()> for App {
 
 impl App {
     async fn new() -> Self {
-        let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
+        let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
             backends: wgpu::Backends::PRIMARY,
             flags: Default::default(),
-            dx12_shader_compiler: wgpu::Dx12Compiler::Dxc {
-                dxc_path: None,
-                dxil_path: None,
+            backend_options: wgpu::BackendOptions{
+                dx12: wgpu::Dx12BackendOptions{
+                    shader_compiler: wgpu::Dx12Compiler::DynamicDxc
+                    {
+                        dxc_path: String::new(),
+                        dxil_path: String::new(),
+                    }
+                },
+                gl: Default::default()
             },
-            gles_minor_version: Default::default(),
         });
         let adapter = instance
             .request_adapter(&wgpu::RequestAdapterOptions {
