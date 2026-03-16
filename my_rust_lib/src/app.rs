@@ -122,7 +122,8 @@ impl App {
                     label: None,
                     required_features: Default::default(),
                     required_limits: Default::default(),
-                }, None,)
+                memory_hints: Default::default(),
+            }, None,)
             .await
             .expect("Failed to create device");
         Self {
@@ -172,6 +173,7 @@ impl App {
             depth_stencil: None,
             multisample: wgpu::MultisampleState::default(),
             multiview: None,
+            cache: None,
         });
 
         self.renderer = Some(Renderer {
