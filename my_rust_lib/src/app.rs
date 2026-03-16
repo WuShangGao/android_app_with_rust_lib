@@ -136,7 +136,7 @@ impl App {
                 trace: Default::default(),
             } )
             .await
-            .expect("Failed to create device"); 
+            .expect("Failed to create device");
         Self {
             window: None,
             instance,
@@ -158,7 +158,7 @@ impl App {
         let pipeline_layout = self.device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: None,
             bind_group_layouts: &[],
-            push_constant_ranges: &[],
+            immediate_size: 0,
         });
 
         let render_pipeline = self.device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
@@ -183,7 +183,7 @@ impl App {
             primitive: wgpu::PrimitiveState::default(),
             depth_stencil: None,
             multisample: wgpu::MultisampleState::default(),
-            multiview: None,
+            multiview_mask: None,
             cache: None,
         });
 
@@ -264,6 +264,7 @@ impl App {
                     depth_stencil_attachment: None,
                     timestamp_writes: None,
                     occlusion_query_set: None,
+                    multiview_mask: None,
                 });
                 rpass.set_pipeline(&renderer.render_pipeline);
                 rpass.draw(0..3, 0..1);
