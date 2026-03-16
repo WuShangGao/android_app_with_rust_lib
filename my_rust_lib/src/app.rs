@@ -100,12 +100,12 @@ impl App {
         let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
             backends: wgpu::Backends::PRIMARY,
             flags: Default::default(),
+            memory_budget_thresholds: Default::default(),
             backend_options: wgpu::BackendOptions{
                 dx12: wgpu::Dx12BackendOptions{
                     shader_compiler: wgpu::Dx12Compiler::DynamicDxc
                     {
                         dxc_path: String::new(),
-                        dxil_path: String::new(),
                         max_shader_model: wgpu::DxcShaderModel::V6_0,
                     }
                 },
@@ -246,6 +246,7 @@ impl App {
                     label: None,
                     color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                         view: &render_texture_view,
+                        depth_slice: None,
                         resolve_target: None,
                         ops: wgpu::Operations {
                             load: wgpu::LoadOp::Clear(wgpu::Color {

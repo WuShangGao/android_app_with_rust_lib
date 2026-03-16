@@ -7,7 +7,7 @@ edition = "2024"
 crate-type = ["cdylib"]
 
 [dependencies]
-wgpu = "25.0.2"
+wgpu = "26.0.1"
 winit = "0.30.13"
 pollster = "0.3.0"
 log = "0.4"
