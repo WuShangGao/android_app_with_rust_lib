@@ -107,7 +107,9 @@ impl App {
                     {
                         dxc_path: String::new(),
                         max_shader_model: wgpu::DxcShaderModel::V6_0,
-                    }
+                    },
+                    presentation_system: Default::default(),
+                    latency_waitable_object: Default::default(),
                 },
                 gl: Default::default(),
                 noop: Default::default(),
@@ -129,11 +131,12 @@ impl App {
                     label: None,
                     required_features: Default::default(),
                     required_limits: Default::default(),
+                experimental_features: wgpu::ExperimentalFeatures::disabled(),
                 memory_hints: Default::default(),
                 trace: Default::default(),
             } )
             .await
-            .expect("Failed to create device");
+            .expect("Failed to create device"); 
         Self {
             window: None,
             instance,
