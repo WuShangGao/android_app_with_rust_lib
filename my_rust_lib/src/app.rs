@@ -106,9 +106,11 @@ impl App {
                     {
                         dxc_path: String::new(),
                         dxil_path: String::new(),
+                        max_shader_model: wgpu::DxcShaderModel::V6_0,
                     }
                 },
-                gl: Default::default()
+                gl: Default::default(),
+                noop: Default::default(),
             },
         });
         let adapter = instance
@@ -128,7 +130,8 @@ impl App {
                     required_features: Default::default(),
                     required_limits: Default::default(),
                 memory_hints: Default::default(),
-            }, None,)
+                trace: Default::default(),
+            } )
             .await
             .expect("Failed to create device");
         Self {
